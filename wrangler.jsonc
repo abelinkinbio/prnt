@@ -30,5 +30,9 @@
       "enabled": true,
       "head_sampling_rate": 1
     }
-  }
+  },
+
+  // Required by `wrangler preview` (Workers Builds on non-production branches).
+  // Previews do not inherit top-level bindings. Assets stay at the top level.
+  "previews": {}
 }
