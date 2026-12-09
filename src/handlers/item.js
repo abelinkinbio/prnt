@@ -9,14 +9,15 @@ async function syncUpdateToGoogle(env, item) {
     const accessToken = await getValidAccessToken(env);
     if (!accessToken) return;
 
-    if (item.type === 'task' && item.due_date) {
-      if (item.google_calendar_event_id) {
-        await updateCalendarEvent(accessToken, item.google_calendar_event_id, item);
-      } else {
-        const eventId = await createCalendarReminder(accessToken, item);
-        if (eventId) {
-          await env.DB.prepare(`UPDATE items SET google_calendar_event_id = ? WHERE id = ?`).bind(eventId, item.id).run();
-        }
+    if (item.google_calendar_event_id) {
+      const eventId = await updateCalendarEvent(accessToken, item.google_calendar_event_id, item);
+      if (!eventId) {
+        await env.DB.prepare(`UPDATE items SET google_calendar_event_id = NULL WHERE id = ?`).bind(item.id).run();
+      }
+    } else if (item.type === 'task' && item.due_date) {
+      const eventId = await createCalendarReminder(accessToken, item);
+      if (eventId) {
+        await env.DB.prepare(`UPDATE items SET google_calendar_event_id = ? WHERE id = ?`).bind(eventId, item.id).run();
       }
     }
 
