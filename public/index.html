@@ -1377,12 +1377,16 @@
       try {
         const res = await fetch(`${API_BASE}/bookmarks`);
         const data = await res.json();
+        if (!res.ok) {
+          showToast(data.error || 'Failed to load bookmarks', 'error');
+          return;
+        }
         bookmarks = data.bookmarks || [];
         render();
         updateStats();
       } catch (e) {
         console.error('Load bookmarks error:', e);
-        // Not critical — bookmarks tab just won't have data
+        showToast('Failed to load bookmarks', 'error');
       }
     }
 
