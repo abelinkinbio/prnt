@@ -92,15 +92,13 @@ export async function getValidAccessToken(env) {
   return auth.access_token;
 }
 
-export async function createCalendarReminder(accessToken, task) {
-  if (!task.due_date) return null;
-
+function buildCalendarEvent(task) {
   const dueDateTime = task.due_time
     ? `${task.due_date}T${task.due_time}:00`
     : `${task.due_date}T18:00:00`;
 
-  const event = {
-    summary: `📋 ${task.content}`,
+  return {
+    summary: task.completed ? `✅ ${task.content}` : `📋 ${task.content}`,
     description: `PRNT Task\nPriority: P${task.priority ?? '-'}\nTags: ${(task.tags || []).map(t => '#' + t).join(' ') || 'none'}`,
     start: { dateTime: dueDateTime, timeZone: 'Europe/Lisbon' },
     end: { dateTime: dueDateTime, timeZone: 'Europe/Lisbon' },
@@ -114,6 +112,10 @@ export async function createCalendarReminder(accessToken, task) {
     visibility: 'private',
     transparency: 'transparent'
   };
+}
+
+export async function createCalendarReminder(accessToken, task) {
+  if (!task.due_date) return null;
 
   const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
     method: 'POST',
@@ -121,7 +123,7 @@ export async function createCalendarReminder(accessToken, task) {
       'Authorization': `Bearer ${accessToken}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify(event)
+    body: JSON.stringify(buildCalendarEvent(task))
   });
 
   if (!response.ok) {
@@ -139,23 +141,10 @@ export async function updateCalendarEvent(accessToken, eventId, task) {
     return null;
   }
 
-  const dueDateTime = task.due_time
-    ? `${task.due_date}T${task.due_time}:00`
-    : `${task.due_date}T18:00:00`;
-
-  const event = {
-    summary: task.completed ? `✅ ${task.content}` : `📋 ${task.content}`,
-    description: `PRNT Task\nPriority: P${task.priority ?? '-'}\nTags: ${(task.tags || []).map(t => '#' + t).join(' ') || 'none'}`,
-    start: { dateTime: dueDateTime, timeZone: 'Europe/Lisbon' },
-    end: { dateTime: dueDateTime, timeZone: 'Europe/Lisbon' },
-    visibility: 'private',
-    transparency: 'transparent'
-  };
-
   const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventId}`, {
     method: 'PUT',
     headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(event)
+    body: JSON.stringify(buildCalendarEvent(task))
   });
 
   if (!response.ok) {
@@ -198,20 +187,23 @@ async function getOrCreateTaskList(accessToken, listName) {
   return newList.id;
 }
 
-export async function createGoogleTask(accessToken, task) {
-  const taskListId = await getOrCreateTaskList(accessToken, 'PRNT');
-
+function buildGoogleTask(task) {
   const googleTask = {
     title: task.content,
     notes: `Priority: P${task.priority ?? '-'}\nTags: ${(task.tags || []).map(t => '#' + t).join(' ') || 'none'}`,
     status: task.completed ? 'completed' : 'needsAction'
   };
   if (task.due_date) googleTask.due = `${task.due_date}T00:00:00.000Z`;
+  return googleTask;
+}
+
+export async function createGoogleTask(accessToken, task) {
+  const taskListId = await getOrCreateTaskList(accessToken, 'PRNT');
 
   const response = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${taskListId}/tasks`, {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(googleTask)
+    body: JSON.stringify(buildGoogleTask(task))
   });
   if (!response.ok) {
     const error = await response.text();
@@ -225,17 +217,10 @@ export async function createGoogleTask(accessToken, task) {
 export async function updateGoogleTask(accessToken, taskId, task) {
   const taskListId = await getOrCreateTaskList(accessToken, 'PRNT');
 
-  const googleTask = {
-    title: task.content,
-    notes: `Priority: P${task.priority ?? '-'}\nTags: ${(task.tags || []).map(t => '#' + t).join(' ') || 'none'}`,
-    status: task.completed ? 'completed' : 'needsAction'
-  };
-  if (task.due_date) googleTask.due = `${task.due_date}T00:00:00.000Z`;
-
   const response = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${taskListId}/tasks/${taskId}`, {
     method: 'PUT',
     headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(googleTask)
+    body: JSON.stringify(buildGoogleTask(task))
   });
   if (!response.ok) {
     const error = await response.text();
