@@ -48,8 +48,7 @@ export async function handleSummary(env) {
 
       return jsonResponse({
         summary: `This week: ${tasks.length} tasks created, ${completedTasks.length} completed (${completionRate}% completion rate). ${p0Tasks.length} urgent tasks, ${overdueTasks.length} overdue. Most used tags: ${Array.from(allTags).slice(0, 5).join(', ') || 'none'}.`,
-        generated_at: new Date().toISOString(),
-        ai_powered: false
+        generated_at: new Date().toISOString()
       });
     }
 
@@ -102,15 +101,7 @@ Keep it concise and motivating. Don't use bullet points.`;
 
     return jsonResponse({
       summary: aiData.content[0].text,
-      generated_at: new Date().toISOString(),
-      ai_powered: true,
-      stats: {
-        tasks_created: tasks.length,
-        tasks_completed: completedTasks.length,
-        completion_rate: tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0,
-        overdue: overdueTasks.length,
-        tags: Array.from(allTags)
-      }
+      generated_at: new Date().toISOString()
     });
   } catch (error) {
     logError('Error generating summary', error);

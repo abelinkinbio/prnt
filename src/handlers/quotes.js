@@ -9,8 +9,7 @@ export async function handleQuotesList(env) {
     `).all();
 
     return jsonResponse({
-      quotes: result.results,
-      total: result.results.length
+      quotes: result.results
     });
   } catch (error) {
     logError('Error fetching quotes', error);

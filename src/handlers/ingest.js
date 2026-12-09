@@ -18,7 +18,7 @@ export async function handleIngest(request, env, ctx) {
 
   try {
     const body = await request.json();
-    const { text, source = 'api' } = body;
+    const { text } = body;
 
     if (!text || !text.trim()) {
       return jsonResponse({ error: 'Text is required' }, 400);
@@ -26,10 +26,7 @@ export async function handleIngest(request, env, ctx) {
 
     const result = await routeAndSyncInput(text.trim(), env, ctx);
 
-    return jsonResponse({
-      ...result,
-      source
-    }, 201);
+    return jsonResponse(result, 201);
   } catch (error) {
     if (error.status === 400) {
       return jsonResponse({ error: error.message }, 400);

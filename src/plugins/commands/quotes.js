@@ -59,8 +59,8 @@ export async function process(parsed, env) {
   const timestamp = now();
 
   await env.DB.prepare(`
-    INSERT INTO quotes (id, quote_text, attribution, source, favorite, ai_attributed, source_input, raw_input, created_at, updated_at, deleted)
-    VALUES (?, ?, ?, ?, 0, 0, 'command', ?, ?, ?, 0)
+    INSERT INTO quotes (id, quote_text, attribution, source, favorite, raw_input, created_at, updated_at, deleted)
+    VALUES (?, ?, ?, ?, 0, ?, ?, ?, 0)
   `).bind(
     id,
     parsed.quote_text,

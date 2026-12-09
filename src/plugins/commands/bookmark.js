@@ -46,12 +46,11 @@ export async function process(parsed, env) {
 
   // Insert the bookmark
   await env.DB.prepare(`
-    INSERT INTO bookmarks (id, url, title, note, source, created_at, updated_at)
-    VALUES (?, ?, ?, ?, 'web', ?, ?)
+    INSERT INTO bookmarks (id, url, note, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?)
   `).bind(
     id,
     parsed.url,
-    null,
     parsed.note,
     timestamp,
     timestamp
