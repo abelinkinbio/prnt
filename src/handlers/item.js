@@ -79,8 +79,7 @@ export async function handleItemUpdate(request, env, ctx, itemId) {
 
     const allowedFields = [
       'content', 'type', 'priority', 'due_date', 'due_time',
-      'completed', 'completed_at', 'deleted',
-      'google_task_id', 'google_calendar_event_id'
+      'completed', 'deleted'
     ];
 
     for (const field of allowedFields) {

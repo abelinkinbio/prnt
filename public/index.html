@@ -421,8 +421,6 @@
     .task-item[data-priority="3"] { border-left-color: var(--priority-p3); }
     .task-item:hover { border-color: var(--accent-color); border-left-color: var(--accent-color); }
     .task-item.dragging { opacity: 0.5; cursor: grabbing; }
-    .task-item.completed { opacity: 0.5; }
-    .task-item.completed .task-content { text-decoration: line-through; }
     
     /* Overdue styling */
     .task-item.overdue { background: rgba(224, 49, 49, 0.05); }
@@ -468,7 +466,6 @@
     }
     .task-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
     .task-btn.check:hover { border-color: var(--success-color); color: var(--success-color); }
-    .task-btn.check.completed { background: var(--success-color); color: white; border-color: var(--success-color); }
     .task-btn.edit:hover { border-color: var(--accent-color); color: var(--accent-color); }
     .task-btn.delete:hover { border-color: var(--error-color); color: var(--error-color); }
     
@@ -614,12 +611,6 @@
       margin-bottom: 6px;
     }
     .bookmark-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .bookmark-source {
-      font-size: 8px;
-      padding: 2px 6px;
-      background: var(--command-light);
-      color: var(--command-color);
-    }
     .bookmark-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s; }
     .bookmark-item:hover .bookmark-actions,
     .bookmark-item:focus-within .bookmark-actions { opacity: 1; }
@@ -1619,12 +1610,11 @@
     function renderTaskItem(task) {
       const dueClass = getDueClass(task.due_date);
       const dueText = formatDue(task.due_date, task.due_time);
-      const overdue = isOverdue(task.due_date) && !task.completed;
+      const overdue = isOverdue(task.due_date);
       const tagsHtml = (task.tags || []).map(t => `<span class="task-tag" onclick="filterByTag('${t}')">#${t}</span>`).join('');
-      const completedClass = task.completed ? 'completed' : '';
 
       return `
-        <div class="task-item ${completedClass} ${overdue ? 'overdue' : ''}" draggable="true" data-id="${task.id}" data-priority="${task.priority}">
+        <div class="task-item ${overdue ? 'overdue' : ''}" draggable="true" data-id="${task.id}" data-priority="${task.priority}">
           <div class="task-content">${parseMarkdown(task.content)}</div>
           <div class="task-meta">
             ${tagsHtml}
@@ -1632,7 +1622,7 @@
             <span class="task-timestamp">${timeAgo(task.created_at)}</span>
           </div>
           <div class="task-actions">
-            <button type="button" class="task-btn check ${completedClass}" onclick="toggleComplete('${task.id}')" aria-label="${task.completed ? 'Mark incomplete' : 'Mark complete'}">${task.completed ? '✓' : ''}</button>
+            <button type="button" class="task-btn check" onclick="toggleComplete('${task.id}')" aria-label="Mark complete"></button>
             <button type="button" class="task-btn edit" onclick="openEditModal('${task.id}')" aria-label="Edit">✎</button>
             <button type="button" class="task-btn delete" onclick="deleteItem('${task.id}')" aria-label="Delete">✕</button>
           </div>
@@ -1748,7 +1738,6 @@
             ${bk.note ? `<div class="bookmark-note">${parseMarkdown(bk.note)}</div>` : ''}
             <div class="bookmark-meta">
               ${tagsHtml}
-              ${bk.source && bk.source !== 'web' ? `<span class="bookmark-source">via ${bk.source}</span>` : ''}
               <span class="task-timestamp">${timeAgo(bk.created_at)}</span>
             </div>
             <div class="bookmark-actions">
