@@ -987,7 +987,6 @@
       ],
     };
 
-    // DOM Elements
     const mainInput = document.getElementById('main-input');
     const suggestionsDropdown = document.getElementById('suggestions-dropdown');
     const livePreview = document.getElementById('live-preview');
@@ -1923,12 +1922,10 @@
 
     // ========== KEYBOARD SHORTCUTS ==========
     document.addEventListener('keydown', e => {
-      // Cmd/Ctrl + K to focus input
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         mainInput.focus();
       }
-      // Cmd/Ctrl + 1-5 to switch tabs
       if ((e.metaKey || e.ctrlKey) && ['1','2','3','4','5'].includes(e.key)) {
         e.preventDefault();
         const views = ['matrix', 'list', 'notes', 'bookmarks', 'wrapped'];

@@ -4,12 +4,9 @@ export const name = 'quotes';
 export const description = 'Save quotes for daily inspiration';
 export const syntax = '$quotes The obstacle is the way - Marcus Aurelius (Meditations)';
 
-// Parse "$quotes text - attribution (source)" into structured data
 export function parse(raw) {
-  // Remove the "$quotes " prefix
   let text = raw.replace(/^\$quotes\s*/i, '').trim();
 
-  // Extract source in parentheses at the end, e.g. "(Meditations)"
   let source = null;
   const sourceMatch = text.match(/\(([^)]+)\)\s*$/);
   if (sourceMatch) {
@@ -17,11 +14,9 @@ export function parse(raw) {
     text = text.substring(0, sourceMatch.index).trim();
   }
 
-  // Split on " - " or " — " to separate quote from attribution
   let quoteText = text;
   let attribution = null;
 
-  // Try em dash first, then regular dash
   const dashSplit = text.split(/\s[—]\s/);
   if (dashSplit.length > 1) {
     quoteText = dashSplit[0].trim();
@@ -36,7 +31,6 @@ export function parse(raw) {
     }
   }
 
-  // Remove surrounding quote marks if present
   quoteText = quoteText.replace(/^[""\u201C]+|[""\u201D]+$/g, '').trim();
 
   return {
@@ -47,7 +41,6 @@ export function parse(raw) {
   };
 }
 
-// Save the quote to D1
 export async function process(parsed, env) {
   if (!parsed.quote_text || !parsed.quote_text.trim()) {
     const error = new Error('quote_text is required');
@@ -80,7 +73,6 @@ export async function process(parsed, env) {
   };
 }
 
-// Format the response
 export function respond(result) {
   return {
     command: 'quotes',

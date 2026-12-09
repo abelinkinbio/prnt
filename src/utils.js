@@ -1,5 +1,3 @@
-// ---- Response Helpers ----
-
 export function corsHeaders() {
   return {
     'Access-Control-Allow-Origin': '*',
@@ -31,26 +29,17 @@ export function logError(action, error) {
   });
 }
 
-// ---- ID Generation ----
-
 export function generateId(prefix = 'item') {
   return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
 }
-
-// ---- Timestamp ----
 
 export function now() {
   return new Date().toISOString();
 }
 
-// ---- Date Formatting ----
-
 function formatDate(date) {
   return date.toISOString().split('T')[0];
 }
-
-// ---- Shorthand Parser ----
-// Parses text like "Review PR @today p0 #frontend" into structured data.
 
 export function parseShorthand(raw) {
   let content = raw.trim();
@@ -66,14 +55,12 @@ export function parseShorthand(raw) {
     content = content.replace(/\/t\s*/g, '');
   }
 
-  // Priority: p0, p1, p2, p3
   const priorityMatch = content.match(/\bp([0-3])\b/i);
   if (priorityMatch) {
     priority = parseInt(priorityMatch[1]);
     content = content.replace(/\bp[0-3]\b/gi, '');
   }
 
-  // Tags: #frontend, #work, etc.
   const tagMatches = content.match(/#(\w+)/g);
   if (tagMatches) {
     tagMatches.forEach(tag => tags.push(tag.substring(1).toLowerCase()));
@@ -93,7 +80,6 @@ export function parseShorthand(raw) {
     parseInt(parts.find(p => p.type === 'day').value)
   );
 
-  // @today
   if (content.match(/@today\b/i)) {
     dueDate = formatDate(lisbonDate);
     content = content.replace(/@today\b/gi, '');
@@ -108,7 +94,6 @@ export function parseShorthand(raw) {
     type = 'task';
   }
 
-  // @tomorrow or @tmrw
   if (content.match(/@(tomorrow|tmrw)\b/i)) {
     const tomorrow = new Date(lisbonDate);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -117,7 +102,6 @@ export function parseShorthand(raw) {
     type = 'task';
   }
 
-  // @friday or @eow (end of week)
   if (content.match(/@(friday|eow)\b/i)) {
     const friday = new Date(lisbonDate);
     const daysUntilFriday = (5 - friday.getDay() + 7) % 7 || 7;
@@ -127,7 +111,6 @@ export function parseShorthand(raw) {
     type = 'task';
   }
 
-  // @jan-25 style specific dates
   const dateMatch = content.match(/@([a-z]{3})-(\d{1,2})\b/i);
   if (dateMatch) {
     const months = {
@@ -145,7 +128,6 @@ export function parseShorthand(raw) {
     }
   }
 
-  // Clean up extra whitespace
   content = content.replace(/\s+/g, ' ').trim();
 
   return { content, raw_input: raw, type, priority, due_date: dueDate, due_time: dueTime, tags };

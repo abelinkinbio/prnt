@@ -4,9 +4,7 @@ export const name = 'bookmark';
 export const description = 'Save a URL with optional notes and tags';
 export const syntax = '$bookmark https://example.com — description #tag';
 
-// Parse "$bookmark URL — note #tags" into structured data
 export function parse(raw) {
-  // Remove the "$bookmark " prefix
   let text = raw.replace(/^\$bookmark\s+/i, '').trim();
 
   // Extract tags first (so they don't interfere with URL/note parsing)
@@ -28,7 +26,6 @@ export function parse(raw) {
     note = dashSplit.slice(1).join(' — ').trim();
   }
 
-  // Clean up the URL (remove trailing whitespace/punctuation)
   url = url.trim().replace(/[,.\s]+$/, '');
 
   return {
@@ -39,12 +36,10 @@ export function parse(raw) {
   };
 }
 
-// Save the bookmark to D1
 export async function process(parsed, env) {
   const id = generateId('bm');
   const timestamp = now();
 
-  // Insert the bookmark
   await env.DB.prepare(`
     INSERT INTO bookmarks (id, url, title, note, source, created_at, updated_at)
     VALUES (?, ?, ?, ?, 'web', ?, ?)
@@ -57,7 +52,6 @@ export async function process(parsed, env) {
     timestamp
   ).run();
 
-  // Insert tags
   if (parsed.tags.length > 0) {
     const tagInserts = parsed.tags.map(tag => {
       const tagId = generateId('btag');
@@ -77,7 +71,6 @@ export async function process(parsed, env) {
   };
 }
 
-// Format the response
 export function respond(result) {
   return {
     command: 'bookmark',
